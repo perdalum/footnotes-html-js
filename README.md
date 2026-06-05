@@ -10,7 +10,7 @@ This project implements the **Clear-Text Footnotes** specification:
 
 - Name: Clear-Text Footnotes
 - Repository: <https://github.com/perdalum/footnotes>
-- Targeted specification version: `1.0.1`
+- Targeted specification version: `2.0.0`
 
 ## Usage
 
@@ -32,7 +32,7 @@ The page has one input textarea and two actions:
 Input:
 
 ```text
-Wikipediaƒ(https://wikipedia.org) is mentioned.
+Wikipedia ƒ(https://wikipedia.org) is mentioned.
 ```
 
 Render output:
@@ -56,7 +56,7 @@ Wikipedia¹ is mentioned.
 Reverse output:
 
 ```text
-Wikipediaƒ(https://wikipedia.org) is mentioned.
+Wikipedia ƒ(https://wikipedia.org) is mentioned.
 ```
 
 ## Development
@@ -68,6 +68,8 @@ npm test
 ```
 
 No runtime dependencies are required. The browser tool is plain HTML, CSS, and JavaScript.
+
+Specification 2.0.0 behavior is covered: horizontal whitespace immediately before a source footnote marker is collapsed during rendering, so `word ƒ(note)` renders as `word¹`.
 
 ## Files
 

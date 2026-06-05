@@ -1,12 +1,12 @@
 /*
  * Clear-Text Footnotes browser implementation.
- * Implements the behavior targeted by footnotes-go for spec 1.0.1.
+ * Implements Clear-Text Footnotes spec 2.0.0 behavior.
  */
 (function (global) {
   'use strict';
 
-  const IMPLEMENTATION_VERSION = '1.0.0-js';
-  const SPEC_VERSION = '1.0.1';
+  const IMPLEMENTATION_VERSION = '2.0.0-js';
+  const SPEC_VERSION = '2.0.0';
 
   const ErrorKind = Object.freeze({
     InvalidUTF8: 'invalid UTF-8 input',
@@ -55,12 +55,17 @@
     const footnotes = [];
     let line = 1;
     let column = 1;
+    let hasBodyTextSinceLastAnnotationOnLine = false;
 
     for (let i = 0; i < input.length;) {
       if (input.startsWith('ƒ(', i)) {
         const parsed = parseSourceAnnotation(input, i, line, column);
         footnotes.push(parsed.text);
+        if (hasBodyTextSinceLastAnnotationOnLine) {
+          out = trimHorizontalWhitespaceRight(out);
+        }
         out += superscript(footnotes.length);
+        hasBodyTextSinceLastAnnotationOnLine = false;
         const advanced = advanceAcross(input, i, parsed.next, line, column);
         line = advanced.line;
         column = advanced.column;
@@ -70,6 +75,11 @@
 
       const char = charAt(input, i);
       out += char.value;
+      if (isLineBreakChar(char.value)) {
+        hasBodyTextSinceLastAnnotationOnLine = false;
+      } else if (!isHorizontalWhitespace(char.value)) {
+        hasBodyTextSinceLastAnnotationOnLine = true;
+      }
       const advanced = advancePosition(char.value, line, column);
       line = advanced.line;
       column = advanced.column;
@@ -262,7 +272,7 @@
       if (decoded.ok) {
         const n = decoded.number;
         if (n >= 1 && n <= block.entries.length) {
-          out += `ƒ(${block.entries[n - 1]})`;
+          out += sourceAnnotationWithSpacing(out, block.entries[n - 1]);
         } else {
           out += block.body.slice(i, decoded.next);
         }
@@ -342,6 +352,37 @@
 
   function isLineBreakAt(input, i) {
     return i < input.length && (input[i] === '\n' || input[i] === '\r');
+  }
+
+  function isLineBreakChar(char) {
+    return char === '\n' || char === '\r';
+  }
+
+  function isHorizontalWhitespace(char) {
+    return isUnicodeWhitespace(char) && !isLineBreakChar(char);
+  }
+
+  function trimHorizontalWhitespaceRight(value) {
+    let end = value.length;
+    while (end > 0) {
+      const previous = previousChar(value, end);
+      if (!isHorizontalWhitespace(previous.value)) break;
+      end = previous.index;
+    }
+    return value.slice(0, end);
+  }
+
+  function sourceAnnotationWithSpacing(outputSoFar, note) {
+    const prefix = outputSoFar !== '' && !isUnicodeWhitespace(previousChar(outputSoFar, outputSoFar.length).value) ? ' ' : '';
+    return `${prefix}ƒ(${note})`;
+  }
+
+  function previousChar(input, end) {
+    const code = input.codePointAt(end - 2);
+    if (end >= 2 && code !== undefined && code > 0xffff) {
+      return { value: String.fromCodePoint(code), size: 2, index: end - 2 };
+    }
+    return { value: input[end - 1], size: 1, index: end - 1 };
   }
 
   function charAt(input, i) {

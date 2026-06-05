@@ -27,7 +27,7 @@
         </div>
       </div>
       <label class="visually-hidden" for="input">Text to transform</label>
-      <textarea id="input" spellcheck="true">Wikipediaƒ(https://wikipedia.org) is mentioned.</textarea>
+      <textarea id="input" spellcheck="true">Wikipedia ƒ(https://wikipedia.org) is mentioned.</textarea>
     </section>
 
     <section class="panel" aria-labelledby="output-heading">
@@ -43,6 +43,7 @@
       <h2 id="rules-heading">Implemented behavior</h2>
       <ul>
         <li>Source annotations use <code>ƒ(...)</code>; note text is single-line and trimmed.</li>
+        <li>Horizontal whitespace immediately before a source marker is collapsed during rendering.</li>
         <li>Balanced parentheses are supported inside source notes.</li>
         <li>References use Unicode superscript digits: <code>¹</code>, <code>²</code>, <code>¹⁰</code>.</li>
         <li>A final rendered block is introduced by <code>---</code> and entries like <code>1) note</code>.</li>

@@ -3,9 +3,11 @@ const Footnotes = require('./app.js');
 
 const renderScenarios = [
   ['render no footnotes', 'Plain text without markers.', 'Plain text without markers.'],
-  ['render one source footnote', 'Wikipediaƒ(https://wikipedia.org) is mentioned.', 'Wikipedia¹ is mentioned.\n\n---\n1) https://wikipedia.org'],
+  ['render one source footnote with optional marker spacing', 'Wikipedia ƒ(https://wikipedia.org) is mentioned.', 'Wikipedia¹ is mentioned.\n\n---\n1) https://wikipedia.org'],
   ['render multiple source footnotes in encounter order', 'Aƒ(first) Bƒ(second) Cƒ(third)', 'A¹ B² C³\n\n---\n1) first\n2) second\n3) third'],
-  ['render preserves surrounding whitespace', 'word ƒ(note) end', 'word ¹ end\n\n---\n1) note'],
+  ['render collapses whitespace before the marker', 'word ƒ(note) end', 'word¹ end\n\n---\n1) note'],
+  ['render collapses tab before the marker', 'word\tƒ(note) end', 'word¹ end\n\n---\n1) note'],
+  ['render does not collapse spacing between adjacent annotations', 'ƒ(n1) ƒ(n2)', '¹ ²\n\n---\n1) n1\n2) n2'],
   ['render trims footnote text in the block', 'wordƒ(  note with spaces  )', 'word¹\n\n---\n1) note with spaces'],
   ['render supports balanced parentheses inside footnote text', 'See thisƒ(RFC 3986 (URLs)).', 'See this¹.\n\n---\n1) RFC 3986 (URLs)'],
   ['render superscript references above 9', 'ƒ(n1) ƒ(n2) ƒ(n3) ƒ(n4) ƒ(n5) ƒ(n6) ƒ(n7) ƒ(n8) ƒ(n9) ƒ(n10)', '¹ ² ³ ⁴ ⁵ ⁶ ⁷ ⁸ ⁹ ¹⁰\n\n---\n1) n1\n2) n2\n3) n3\n4) n4\n5) n5\n6) n6\n7) n7\n8) n8\n9) n9\n10) n10'],
@@ -18,12 +20,13 @@ for (const [name, input, expected] of renderScenarios) {
 }
 
 const reverseScenarios = [
-  ['reverse rendered footnotes', 'When I was a child¹, I loved sci-fi and the first tv-show, that I remember, is Space: 1999², that aired on the Danish National Broadcast Service³.\n\n---\n1) born in 1968\n2) https://en.wikipedia.org/wiki/Space:_1999\n3) DR, https://dr.dk, and https://lex.dk/DR', 'When I was a childƒ(born in 1968), I loved sci-fi and the first tv-show, that I remember, is Space: 1999ƒ(https://en.wikipedia.org/wiki/Space:_1999), that aired on the Danish National Broadcast Serviceƒ(DR, https://dr.dk, and https://lex.dk/DR).'],
-  ['reverse ignores existing source annotations', 'A¹ and Bƒ(new source note).\n\n---\n1) old rendered note', 'Aƒ(old rendered note) and Bƒ(new source note).'],
+  ['reverse rendered footnotes', 'When I was a child¹, I loved sci-fi and the first tv-show, that I remember, is Space: 1999², that aired on the Danish National Broadcast Service³.\n\n---\n1) born in 1968\n2) https://en.wikipedia.org/wiki/Space:_1999\n3) DR, https://dr.dk, and https://lex.dk/DR', 'When I was a child ƒ(born in 1968), I loved sci-fi and the first tv-show, that I remember, is Space: 1999 ƒ(https://en.wikipedia.org/wiki/Space:_1999), that aired on the Danish National Broadcast Service ƒ(DR, https://dr.dk, and https://lex.dk/DR).'],
+  ['reverse ignores existing source annotations', 'A¹ and Bƒ(new source note).\n\n---\n1) old rendered note', 'A ƒ(old rendered note) and Bƒ(new source note).'],
   ['reverse without rendered footnote block is unchanged', 'Aƒ(source note) and plain text.', 'Aƒ(source note) and plain text.'],
-  ['unrelated superscript ignored', 'E = mc² and A¹.\n\n---\n1) note', 'E = mc² and Aƒ(note).'],
-  ['superscript inside source annotation ignored', 'A¹ and Bƒ(x²).\n\n---\n1) note', 'Aƒ(note) and Bƒ(x²).'],
-  ['block entry horizontal whitespace', 'A¹ and B².\n\n---\n1)\tnote one\n2)   note two', 'Aƒ(note one) and Bƒ(note two).'],
+  ['unrelated superscript ignored', 'E = mc² and A¹.\n\n---\n1) note', 'E = mc² and A ƒ(note).'],
+  ['superscript inside source annotation ignored', 'A¹ and Bƒ(x²).\n\n---\n1) note', 'A ƒ(note) and Bƒ(x²).'],
+  ['block entry horizontal whitespace', 'A¹ and B².\n\n---\n1)\tnote one\n2)   note two', 'A ƒ(note one) and B ƒ(note two).'],
+  ['reverse preserves existing space before reference', 'A ¹.\n\n---\n1) note', 'A ƒ(note).'],
 ];
 
 for (const [name, input, expected] of reverseScenarios) {
