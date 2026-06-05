@@ -1,0 +1,10 @@
+{
+  "name": "footnotes-js-html",
+  "version": "1.0.0",
+  "private": true,
+  "description": "HTML + JavaScript implementation of Clear-Text Footnotes render and reverse transformations.",
+  "scripts": {
+    "test": "node test.js"
+  },
+  "license": "MIT"
+}

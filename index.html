@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clear-Text Footnotes</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <p class="eyebrow">Clear-Text Footnotes · HTML + JavaScript</p>
+      <h1>Footnote renderer</h1>
+      <p>
+        Render source annotations like <code>ƒ(note)</code> into superscript footnotes,
+        or reverse rendered footnotes back into source annotations. Mixed rendered/source
+        input is normalized during rendering.
+      </p>
+    </header>
+
+    <section class="panel" aria-labelledby="input-heading">
+      <div class="panel-heading">
+        <h2 id="input-heading">Input</h2>
+        <div class="actions">
+          <button id="render-button" type="button">Render</button>
+          <button id="reverse-button" type="button" class="secondary">Reverse</button>
+        </div>
+      </div>
+      <label class="visually-hidden" for="input">Text to transform</label>
+      <textarea id="input" spellcheck="true">Wikipediaƒ(https://wikipedia.org) is mentioned.</textarea>
+    </section>
+
+    <section class="panel" aria-labelledby="output-heading">
+      <div class="panel-heading">
+        <h2 id="output-heading">Output</h2>
+      </div>
+      <label class="visually-hidden" for="output">Transformed text</label>
+      <textarea id="output" readonly spellcheck="false" placeholder="The transformed text will appear here."></textarea>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="notes" aria-labelledby="rules-heading">
+      <h2 id="rules-heading">Implemented behavior</h2>
+      <ul>
+        <li>Source annotations use <code>ƒ(...)</code>; note text is single-line and trimmed.</li>
+        <li>Balanced parentheses are supported inside source notes.</li>
+        <li>References use Unicode superscript digits: <code>¹</code>, <code>²</code>, <code>¹⁰</code>.</li>
+        <li>A final rendered block is introduced by <code>---</code> and entries like <code>1) note</code>.</li>
+        <li>Malformed source annotations or rendered blocks fail without partial output.</li>
+      </ul>
+    </section>
+
+    <footer class="footer-note">
+      This is an implementation of the
+      <a href="https://github.com/perdalum/footnotes">Clear-Text Footnotes specification</a>.
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

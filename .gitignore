@@ -1,0 +1,34 @@
+# Local pi agent state
+.pi/
+
+# Git internals; included per project preference, though Git never tracks .git/
+.git/
+
+# Dependencies
+node_modules/
+
+# Package-manager logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Build and coverage artifacts
+dist/
+build/
+coverage/
+.nyc_output/
+
+# Environment and local config
+.env
+.env.*
+!.env.example
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
